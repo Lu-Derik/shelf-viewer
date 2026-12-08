@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>金属置物架 · 3D 查看器</title>
+  </head>
+  <body>
+    <canvas id="scene"></canvas>
+
+    <aside id="panel">
+      <header>
+        <h1>三层钢丝置物架</h1>
+        <p>拖动旋转 · 滚轮缩放 · 右键平移</p>
+      </header>
+
+      <section>
+        <h2>视角</h2>
+        <div class="presets" id="presets"></div>
+      </section>
+
+      <section>
+        <h2>自定义角度</h2>
+        <label>水平角 <output id="azOut"></output>
+          <input id="az" type="range" min="-180" max="180" step="1" />
+        </label>
+        <label>俯仰角 <output id="elOut"></output>
+          <input id="el" type="range" min="-10" max="89" step="1" />
+        </label>
+        <label>距离 <output id="distOut"></output>
+          <input id="dist" type="range" min="0.8" max="5" step="0.05" />
+        </label>
+        <label>焦距 <output id="fovOut"></output>
+          <input id="fov" type="range" min="15" max="75" step="1" />
+        </label>
+      </section>
+
+      <section>
+        <h2>表面处理</h2>
+        <div class="swatches" id="finishes"></div>
+      </section>
+
+      <section>
+        <h2>动画</h2>
+        <div class="row">
+          <button id="assemble">组装动画</button>
+          <button id="spin" aria-pressed="false">自动旋转</button>
+        </div>
+      </section>
+
+      <section>
+        <h2>输出</h2>
+        <label>分辨率
+          <select id="res">
+            <option value="1">1×（屏幕）</option>
+            <option value="2" selected>2×</option>
+            <option value="4">4×</option>
+          </select>
+        </label>
+        <label class="check"><input id="transparent" type="checkbox" /> 透明背景</label>
+        <div class="row">
+          <button id="shot" class="primary">导出 PNG</button>
+          <button id="share">复制视角链接</button>
+        </div>
+      </section>
+    </aside>
+
+    <div id="toast" role="status"></div>
+    <div id="loading">加载模型中…</div>
+    <script>
+      // Surface start-up failures instead of leaving "加载中" on screen forever.
+      (function () {
+        var box = document.getElementById("loading");
+        function fail(msg) { box.classList.remove("done"); box.classList.add("error"); box.textContent = msg; }
+        window.__fail = fail;
+        window.addEventListener("error", function (e) { fail("启动出错：" + (e.message || e.error)); });
+        window.addEventListener("unhandledrejection", function (e) { fail("启动出错：" + (e.reason && e.reason.message || e.reason)); });
+        if (location.protocol === "file:") {
+          fail("请用 npm run dev（或 npm run preview）启动后，通过 http://localhost 地址打开，不能直接双击 index.html。");
+        }
+        setTimeout(function () {
+          if (!window.__appStarted && !box.classList.contains("error"))
+            fail("脚本没有启动。请打开浏览器开发者工具（F12）查看 Console 中的错误。");
+        }, 8000);
+      })();
+    </script>
+    <script type="module" src="/src/main.ts"></script>
+  </body>
+</html>
